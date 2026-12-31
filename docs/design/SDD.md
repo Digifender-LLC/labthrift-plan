@@ -8,7 +8,7 @@
 | `public/index.html` | Notebook shell, controls and dialogs |
 | `public/app.js` | Client model, rendering, autosave, conflict and auth interactions |
 | `public/styles.css` | Responsive notebook presentation |
-| `public/sw.js` | Static caching (cache version `lab-plan-static-v5`) and honest offline fallback |
+| `public/sw.js` | Static caching (cache version `lab-plan-static-v6`) and honest offline fallback |
 | `public/retention-controls.js` | Recovered retention toolbar (see [source recovery](source-recovery-2026-10-03.md)) |
 | `src/worker/index.ts` | Hono routes, auth, validation, persistence and metrics |
 | `migrations/0001_init.sql` | Users, passkeys, sessions, labs and challenges |

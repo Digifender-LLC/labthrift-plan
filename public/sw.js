@@ -1,5 +1,5 @@
 /* Lab plan service worker — static cache + network-first API/auth */
-const CACHE = "lab-plan-static-v5";
+const CACHE = "lab-plan-static-v6";
 const OFFLINE_URL = "/offline";
 
 const PRECACHE = [
