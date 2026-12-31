@@ -11,7 +11,9 @@ import { SoftPasskey } from "./authenticator.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const WRANGLER = join(ROOT, "node_modules", ".bin", "wrangler");
-const env = { ...process.env, WRANGLER_SEND_METRICS: "false", NO_COLOR: "1", CI: "1" };
+// Without CLOUDFLARE_CF_FETCH_ENABLED=false, wrangler copies Cloudflare's view of this machine into
+// every request. Servers and CI runners score as bots, so simulated people were counted as bots.
+const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CLOUDFLARE_CF_FETCH_ENABLED: "false", NO_COLOR: "1", CI: "1" };
 
 function freePort() {
   return new Promise((ok, fail) => {
