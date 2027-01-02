@@ -1,0 +1,31 @@
+// Digifender LLC, the new home of this Worker. Same as wrangler.jsonc (Enders Account),
+// except for the account, the database and the custom domain, which is added at cutover.
+{
+  "name": "lab-plan",
+  "account_id": "70e564ecc2b7723213dfc21bf1717e6f",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-08-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lab-plan",
+      "database_id": "47ec771b-964c-48ec-b523-4315f1a317dd",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "WEBAUTHN_RP_NAME": "Labthrift",
+    "WEBAUTHN_RP_ID": "labthrift.com,lab-plan.lmao.workers.dev",
+    "WEBAUTHN_ORIGIN": "https://plan.labthrift.com,https://lab-plan.lmao.workers.dev,https://app.labthrift.com"
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}
