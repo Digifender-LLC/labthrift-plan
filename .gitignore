@@ -11,3 +11,6 @@ out/
 bun.lock
 dist/
 coverage/
+
+# Written by the release build: the commit that is live
+/public/release.txt

@@ -30,3 +30,57 @@ jobs:
       - run: npx playwright-core install --with-deps chromium
       - run: npm run test:api
       - run: npm run test:browser
+
+  # GitHub is the development side and Cloudflare Artifacts is the live side.
+  # This job forwards the checked commit. Workers Builds then deploys it to Digifender LLC.
+  publish:
+    name: Publish lab-plan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Digifender-LLC/labthrift-plan'
+    needs: [test]
+    environment:
+      name: production
+      url: https://lab-plan.digifender-llc.workers.dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the current GitHub main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          head=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.sha" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/main")
+          test "$head" = "$GITHUB_SHA"
+      - name: Forward the checked commit to Workers Builds
+        env:
+          WRITE_EXPIRES: ${{ vars.ARTIFACTS_WRITE_EXPIRES }}
+          ACCOUNT: ${{ vars.ARTIFACTS_ACCOUNT_ID }}
+          REPO_TOKEN: ${{ secrets.ARTIFACTS_SITE_WRITE }}
+          GIT_TERMINAL_PROMPT: 0
+        run: |
+          set -euo pipefail
+          [[ "$ACCOUNT" =~ ^[0-9a-f]{32}$ ]]
+          test -n "$REPO_TOKEN"
+          if [[ "$WRITE_EXPIRES" < "$(python3 -c 'import datetime as d; print((d.datetime.now(d.timezone.utc) + d.timedelta(days=45)).isoformat())')" ]]; then
+            echo "::warning::Rotate the publishing credential before $WRITE_EXPIRES."
+          fi
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Bearer $REPO_TOKEN"
+          git push "https://${ACCOUNT}.artifacts.cloudflare.net/git/sites/labthrift-plan.git" "$GITHUB_SHA:refs/heads/github-main"
+      - name: Verify the live release
+        run: |
+          set -euo pipefail
+          for attempt in {1..80}; do
+            release=$(curl --fail --silent --max-time 8 "https://lab-plan.digifender-llc.workers.dev/release.txt?c=$GITHUB_SHA-$attempt" || true)
+            if test "$release" = "$GITHUB_SHA"; then
+              echo "lab-plan is live in Digifender LLC at $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Digifender LLC did not return the expected commit. Check its Workers Builds."
+          exit 1

@@ -15,6 +15,22 @@ When delegating to subagents, route work based on task complexity and requiremen
 
 ## Deployment
 
+This Worker is moving from Enders Account to Digifender LLC. Until the cutover, a merge to `main` deploys to both:
+
+- **Digifender LLC (new):** GitHub checks the commit, then forwards it to the Cloudflare Artifacts repository `sites/labthrift-plan`, branch `github-main`. Workers Builds deploys that with `wrangler.digifender.jsonc`. The publish job passes once `https://lab-plan.digifender-llc.workers.dev/release.txt` shows the commit. Do not push to Artifacts yourself.
+- **Enders Account (serves plan.labthrift.com today):** the older Workers Builds connection described below, with `wrangler.jsonc`.
+
+Keep both config files the same apart from the account, database ID and custom domain. At cutover, the domain goes into the Digifender file, and `wrangler.jsonc` and the Enders build retire.
+
+To replace the publishing credential, run this and update the variable `ARTIFACTS_WRITE_EXPIRES`:
+
+```sh
+wrangler artifacts repos issue-token labthrift-plan --namespace sites --scope write --ttl 31536000 --json \
+  | jq -r .plaintext | gh secret set ARTIFACTS_SITE_WRITE --env production
+```
+
+### Enders Account
+
 Merging to `main` deploys this repository to Cloudflare automatically through Cloudflare Workers Builds (Worker `lab-plan`). Do not deploy by hand.
 
 - To ship a change: open a PR, merge it to `main`. Cloudflare then runs the build command `npm run test:api` and, only if it passes, `npx wrangler d1 migrations apply lab-plan --remote && npx wrangler deploy`. A failing build deploys nothing.
