@@ -17,7 +17,7 @@ When delegating to subagents, route work based on task complexity and requiremen
 
 This Worker is moving from Enders Account to Digifender LLC. Until the cutover, a merge to `main` deploys to both:
 
-- **Digifender LLC (new):** GitHub checks the commit, then forwards it to the Cloudflare Artifacts repository `sites/labthrift-plan`, branch `github-main`. Workers Builds deploys that with `wrangler.digifender.jsonc`. The publish job passes once `https://lab-plan.digifender-llc.workers.dev/release.txt` shows the commit. Do not push to Artifacts yourself. This build does **not** apply database migrations yet, because its token has no D1 access. Before merging a migration, get that token D1 access and put `npx wrangler d1 migrations apply lab-plan --remote -c wrangler.digifender.jsonc &&` in front of its deploy command.
+- **Digifender LLC (new):** GitHub checks the commit, then forwards it to the Cloudflare Artifacts repository `sites/labthrift-plan`, branch `github-main`. Workers Builds deploys that with `wrangler.digifender.jsonc`. The publish job passes once `https://lab-plan.digifender-llc.workers.dev/release.txt` shows the commit. Do not push to Artifacts yourself. It applies new database migrations first, then deploys.
 - **Enders Account (serves plan.labthrift.com today):** the older Workers Builds connection described below, with `wrangler.jsonc`.
 
 Keep both config files the same apart from the account, database ID and custom domain. At cutover, the domain goes into the Digifender file, and `wrangler.jsonc` and the Enders build retire.
