@@ -25,8 +25,10 @@ Keep both config files the same apart from the account, database ID and custom d
 To replace the publishing credential, run this and update the variable `ARTIFACTS_WRITE_EXPIRES`:
 
 ```sh
-wrangler artifacts repos issue-token labthrift-plan --namespace sites --scope write --ttl 31536000 --json \
-  | jq -r .plaintext | gh secret set ARTIFACTS_SITE_WRITE --env production
+TOKEN=$(CLOUDFLARE_ACCOUNT_ID=70e564ecc2b7723213dfc21bf1717e6f wrangler artifacts repos issue-token labthrift-plan \
+  --namespace sites --scope write --ttl 31536000 --json | jq -er .plaintext) \
+  && printf %s "$TOKEN" | gh secret set ARTIFACTS_SITE_WRITE --env production
+unset TOKEN
 ```
 
 ### Enders Account
